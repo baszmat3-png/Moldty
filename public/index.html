@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مولدتي</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1565c0"><link rel="icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e8ecf9;--cd:#fff;--f:#dfe4f1;--tx:#1b2033;--mu:#6c7488;--pr:#1565c0;--pl:#e2eafa;--rd:#e53935;--gn:#2fa84f;--bd:#d6dcec;color-scheme:light;box-sizing:border-box}
@@ -17,9 +18,12 @@ html,body{height:100%}body{background:var(--bg);color:var(--tx)}
 .pg{flex:1;overflow-y:auto;padding:6px 16px 110px}
 .ft{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
 .ft .bt{margin-top:8px}
-.nv{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
-.nv button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.nv .on{color:var(--pr)}
+.nv{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;display:flex;background:#d3dbee;padding:14px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+:root[data-t=dark] .nv{background:var(--f)}
+.nv button{flex:1;background:none;border:0;color:#757575;font-size:13px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:8px}
+.nv button .ic{width:30px;height:30px}
+.nv .on{color:#3a5ba8;font-weight:500}
+:root[data-t=dark] .nv button{color:var(--mu)}:root[data-t=dark] .nv .on{color:var(--pr)}
 .ic{width:22px;height:22px}
 .cd{background:var(--cd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
 .rw{display:flex;align-items:center;gap:12px;background:var(--cd);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
@@ -72,14 +76,15 @@ h3{font-size:14px;margin:16px 4px 8px;font-weight:700}
 <div id="app"></div>
 <div id="ov"><div class="sh" id="sh"></div></div>
 <script>
-const K='mawladati_v2';let S=null;
-try{S=JSON.parse(localStorage.getItem(K))||JSON.parse(localStorage.getItem('mawladati_v1'))}catch(e){}
+const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo':'mawladati_v2';let S=null;
+try{S=JSON.parse(localStorage.getItem(K))||(DEMO?null:JSON.parse(localStorage.getItem('mawladati_v1')))}catch(e){}
 const D={gen:'مولدتي',loc:'',plans:[{id:'p1',name:'اشتراك عادي',price:10000},{id:'p2',name:'اشتراك ذهبي',price:12000},{id:'p3',name:'اشتراك تجاري',price:15000},{id:'p4',name:'اشتراك محلات',price:20000}],boards:[{id:'b1',name:'بورد 1',fuses:[]}],subs:[],debts:[],pay:[],exp:[],wal:[],log:[],accs:[{id:'a1',name:'المدير'}],me:'a1',opt:{house:false,dupe:false,wa:true,msg:'عزيزي المشترك، يرجى سداد ديون اشتراك المولدة في أقرب وقت لتجنب أي انقطاع في الخدمة.'},stl:{b:{},l:[]},theme:'auto',n:10};
+if(DEMO&&!S){const nm=['أحمد علي','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد'];D.subs=nm.map((n,i)=>({id:'d'+i,name:n,amps:[5,10,5,15,10,5,20,10][i],disc:0,board:'b1',fuse:'',num:i+1,plan:D.plans[i%4].id,house:'',phone:'',notes:'',active:true}));D.n=100}
 S=Object.assign({},D,S||{});S.subs.forEach(s=>{if(s.active===undefined){s.active=true;s.disc=0}});
 let ver=0,dirty=false,tmr;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(tmr);tmr=setTimeout(push,400)};
-async function push(){try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:S})});const j=await r.json();ver=j.version;dirty=false}catch(e){}}
-async function pull(){if(dirty||$('#ov').classList.contains('on'))return;try{const r=await fetch('/api/state');const j=await r.json();if(j.version>ver){ver=j.version;if(j.state){S=Object.assign({},D,j.state);R()}}else if(j.version===0&&ver===0)push()}catch(e){}}
+async function push(){if(DEMO)return;try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:S})});const j=await r.json();ver=j.version;dirty=false}catch(e){}}
+async function pull(){if(DEMO)return;if(dirty||$('#ov').classList.contains('on'))return;try{const r=await fetch('/api/state');const j=await r.json();if(j.version>ver){ver=j.version;if(j.state){S=Object.assign({},D,j.state);R()}}else if(j.version===0&&ver===0)push()}catch(e){}}
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>(+n||0).toLocaleString('en')+' د.ع.',nid=()=>'i'+(S.n++),cur=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toISOString().slice(0,10);
 const ml=k=>{const[y,m]=k.split('-');return+m+'/'+y},dm=d=>{const[y,m,x]=(d||today()).split('-');return+x+'/'+ +m+'/'+y};
@@ -114,7 +119,7 @@ const rw=(i,t,s,r,oc)=>`<div class="rw" ${oc?`onclick="${oc}"`:''}><span class="
 const det=oc=>`<button class="pl" onclick="event.stopPropagation();${oc}">التفاصيل</button>`;
 const li=(i,t,oc,r)=>`<div class="li" onclick="${oc}">${ic(i)}<span>${t}</span>${r||ic('fw')}</div>`;
 function R(){theme();const t=stack[stack.length-1],[p,a]=t||[tab],pg=P[p](a);
- $('#app').innerHTML=`<div class="hd">${stack.length?`<button onclick="back()">${ic('bk')}</button>`:''}<h1>${pg.t}</h1><span class="ac">${pg.a||''}</span></div><div class="pg">${pg.h}</div>${pg.f?`<div class="ft">${pg.f}</div>`:''}${t?'':`<div class="nv">${[['subs','users','قائمة المشتركين'],['stats','chart','الاحصائيات'],['res','tools','الموارد'],['set','gear','الاعدادات']].filter(x=>x[0]==='subs'||x[0]==='set'||can(x[0])).map(x=>`<button class="${tab===x[0]?'on':''}" onclick="setTab('${x[0]}')">${ic(x[1])}${x[2]}</button>`).join('')}</div>`}`}
+ $('#app').innerHTML=`${DEMO?'<div style="background:#f9a825;color:#000;text-align:center;font-size:13px;padding:4px">نسخة تجريبية — بيانات وهمية محفوظة على جهازك فقط</div>':''}<div class="hd">${stack.length?`<button onclick="back()">${ic('bk')}</button>`:''}<h1>${pg.t}</h1><span class="ac">${pg.a||''}</span></div><div class="pg">${pg.h}</div>${pg.f?`<div class="ft">${pg.f}</div>`:''}${t?'':`<div class="nv">${[['subs','users','قائمة المشتركين'],['stats','chart','الاحصائيات'],['res','tools','الموارد'],['set','gear','الاعدادات']].filter(x=>x[0]==='subs'||x[0]==='set'||can(x[0])).map(x=>`<button class="${tab===x[0]?'on':''}" onclick="setTab('${x[0]}')">${ic(x[1])}${x[2]}</button>`).join('')}</div>`}`}
 const sflt=s=>(!sB||s.board===sB)&&(!sP||s.plan===sP)&&(!sF||s.fuse===sF);
 function tbl(){const l=S.subs.filter(s=>(!fb||s.board===fb)&&(!ff||s.fuse===ff)&&(!pf||s.plan===pf)&&(!q||(s.name+(s.phone||'')).includes(q))).sort((a,b)=>a.num-b.num);
  const col=s=>{if(!s.active)return'#8a8a8a';if(s.free)return'#9fb0bd';const p=pm(s,cur()),d=due(s);return p>=d?'#7bd18a':p>0?'#e6d96b':'#f28b82'};
@@ -148,7 +153,7 @@ cat(c){const nm=CATS.find(x=>x[0]===c)[2],e=ef[c]||{a:'',b:'',u:''},l=S.exp.filt
 set(){return{t:'الاعدادات',h:`<div class="cd row"><span class="row" style="gap:12px"><span class="ib">${ic('user')}</span><span><b>${esc(S.gen)}</b><div class="mu">${esc(S.loc||accName())}</div></span></span><span class="pl">اساسي</span></div>
 <h3>عام</h3><div class="gr">${li('layers','الاشتراكات',"go('plans')")}${li('board','ادارة البوردات',"go('boards')")}${li('usd','تسعيرة الامبير',"go('plans')")}${li('cas','المحاسبون',"go('accs')")}${li('wal','المحفظة',"go('wal')")}${li('bank','التسويات',"go('stl')")}${li('rec','الوصولات الالكترونية',"go('rcp')")}</div>
 <h3>تخصيص</h3><div class="gr">${li('tt','اسم المولدة',"genForm()")}${li('dots','اعدادات اخرى',"go('opt')")}</div>
-<h3>البيانات</h3><div class="gr">${li('save','انشاء نسخة احتياطية',"backup()")}${li('clock','سجل الحركات',"go('log')")}<div class="li rd" onclick="ask('مسح كل البيانات؟ لا يمكن التراجع',()=>{S=null;try{localStorage.removeItem(K);localStorage.removeItem('mawladati_v1')}catch(e){}location.reload()})">${ic('trash')}<span>إجراءات الاستعادة</span>${ic('fw')}</div></div>
+<h3>تجربة</h3><div class="gr">${DEMO?li('bk','الخروج من النسخة التجريبية',"location.href='/'"):li('user','الدخول التجريبي (بيانات وهمية)',"location.href='/?demo=1'")}</div><h3>البيانات</h3><div class="gr">${li('save','انشاء نسخة احتياطية',"backup()")}${li('clock','سجل الحركات',"go('log')")}<div class="li rd" onclick="ask('مسح كل البيانات؟ لا يمكن التراجع',()=>{S=null;try{localStorage.removeItem(K);localStorage.removeItem('mawladati_v1')}catch(e){}location.reload()})">${ic('trash')}<span>إجراءات الاستعادة</span>${ic('fw')}</div></div>
 <h3>اخرى</h3><div class="gr">${li('globe','اللغة',"",'<span class="mu">العربية</span>')}${li('moon','الثيم',"pick('الثيم',[['auto','ثيم الجهاز'],['light','فاتح'],['dark','داكن']],S.theme,x=>{S.theme=x;save();R()})",`<span class="mu">${{auto:'ثيم الجهاز',light:'فاتح',dark:'داكن'}[S.theme]}</span>`)}</div>`}},
 plans(){return{t:'الاشتراكات',h:S.plans.map(p=>rw('layers',esc(p.name),S.subs.filter(s=>s.plan===p.id).length+' مشترك · '+fmt(p.price)+' / أمبير','',`go('plan','${p.id}')`).replace('</div>',det(`go('plan','${p.id}')`)+'</div>')).join(''),f:`<button class="bt" onclick="planAdd()">اضافة اشتراك</button>`}},
 plan(id){const p=S.plans.find(x=>x.id===id);if(!p)return P.plans();return{t:'تفاصيل الاشتراك',h:`${fl('f_pn','اسم الاشتراك',p.name)}${fl('f_pp','سعر الأمبير',p.price,'number')}<div class="mu" style="margin:12px 4px">${S.subs.filter(s=>s.plan===id).length} مشترك على هذا الاشتراك</div>`,f:`<button class="bt r" onclick="planDel('${id}')">حذف الاشتراك</button><button class="bt" onclick="p=S.plans.find(x=>x.id==='${id}');p.name=v('f_pn')||p.name;p.price=+v('f_pp')||0;save();back()">حفظ</button>`}},
@@ -211,6 +216,7 @@ function impSubs(b){impB=b;impRows=null;go('imp')}
 function impFile(f){if(!f)return;if(typeof XLSX==='undefined'){impRows=[];R();return}const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];let rows=XLSX.utils.sheet_to_json(ws,{defval:''}).map(x=>{const g=(...k)=>{for(const key of Object.keys(x)){if(k.some(w=>key.includes(w)))return String(x[key]).trim()}return''};return{name:g('اسم','name','Name'),amps:+g('امبير','أمبير','amp')||1,phone:g('هاتف','موبايل','phone'),num:+g('جوزة','ر.ج')||0,house:g('دار')}}).filter(x=>x.name);if(!rows.length)rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map(r=>({name:String(r[0]||'').trim(),amps:+r[1]||1,phone:String(r[2]||'').trim(),num:0,house:''})).filter(x=>x.name);impRows=rows}catch(err){impRows=[]}R()};r.readAsArrayBuffer(f)}
 function impGo(){if(!impB){$('#er').textContent='اختر البورد أولاً';return}if(!impRows||!impRows.length){$('#er').textContent='اختر ملفاً صالحاً أولاً';return}let k=Math.max(0,...S.subs.filter(s=>s.board===impB).map(s=>s.num));impRows.forEach(x=>S.subs.push({id:nid(),num:x.num||++k,name:x.name,amps:x.amps,disc:0,phone:x.phone,house:x.house,notes:'',board:impB,fuse:'',plan:S.plans[0].id,date:today(),free:false,active:true}));const n=impRows.length;impRows=null;lg('استيراد '+n+' مشترك');save();back();sheet('تم الاستيراد','<div class="em gn">تم استيراد '+n+' مشترك بنجاح</div><button class="bt" onclick="closeS()">اغلاق</button>')}
 addEventListener('online',R);addEventListener('offline',R);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 R();pull();setInterval(pull,5000);
 </script>
 </body>
