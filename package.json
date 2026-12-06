@@ -1,0 +1,1 @@
+{"name":"mawladati","version":"1.0.0","description":"نظام مولدتي لإدارة اشتراكات المولدات","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
