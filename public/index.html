@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مولدتي</title>
+<script>if(!/[?&]demo\b/.test(location.search)&&!localStorage.getItem("mawladati_tok"))location.replace("/login.html")</script>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1565c0"><link rel="icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -75,15 +76,15 @@ h3{font-size:14px;margin:16px 4px 8px;font-weight:700}
 <div id="app"></div>
 <div id="ov"><div class="sh" id="sh"></div></div>
 <script>
-const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo':'mawladati_v2';let S=null;
-try{S=JSON.parse(localStorage.getItem(K))||(DEMO?null:JSON.parse(localStorage.getItem('mawladati_v1')))}catch(e){}
+const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo':'mawladati_u_'+localStorage.getItem('mawladati_user'),AUTH=()=>({'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('mawladati_tok')}),outNow=()=>{localStorage.removeItem('mawladati_tok');location.replace('/login.html')};let S=null;
+try{S=JSON.parse(localStorage.getItem(K))||null}catch(e){}
 const D={gen:'مولدتي',loc:'',plans:[{id:'p1',name:'اشتراك عادي',price:10000},{id:'p2',name:'اشتراك ذهبي',price:12000},{id:'p3',name:'اشتراك تجاري',price:15000},{id:'p4',name:'اشتراك محلات',price:20000}],boards:[{id:'b1',name:'بورد 1',fuses:[]}],subs:[],debts:[],pay:[],exp:[],wal:[],log:[],accs:[{id:'a1',name:'المدير'}],me:'a1',opt:{house:false,dupe:false,wa:true,msg:'عزيزي المشترك، يرجى سداد ديون اشتراك المولدة في أقرب وقت لتجنب أي انقطاع في الخدمة.'},stl:{b:{},l:[]},theme:'auto',n:10};
 if(DEMO&&!S){const nm=['أحمد علي','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد'];D.subs=nm.map((n,i)=>({id:'d'+i,name:n,amps:[5,10,5,15,10,5,20,10][i],disc:0,board:'b1',fuse:'',num:i+1,plan:D.plans[i%4].id,house:'',phone:'',notes:'',active:true}));D.n=100}
 S=Object.assign({},D,S||{});S.subs.forEach(s=>{if(s.active===undefined){s.active=true;s.disc=0}});
 let ver=0,dirty=false,tmr;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(tmr);tmr=setTimeout(push,400)};
-async function push(){if(DEMO)return;try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:S})});const j=await r.json();ver=j.version;dirty=false}catch(e){}}
-async function pull(){if(DEMO)return;if(dirty||$('#ov').classList.contains('on'))return;try{const r=await fetch('/api/state');const j=await r.json();if(j.version>ver){ver=j.version;if(j.state){S=Object.assign({},D,j.state);R()}}else if(j.version===0&&ver===0)push()}catch(e){}}
+async function push(){if(DEMO)return;try{const r=await fetch('/api/state',{method:'PUT',headers:AUTH(),body:JSON.stringify({state:S})});if(r.status===401)return outNow();const j=await r.json();ver=j.version;dirty=false}catch(e){}}
+async function pull(){if(DEMO)return;if(dirty||$('#ov').classList.contains('on'))return;try{const r=await fetch('/api/state',{headers:AUTH()});if(r.status===401)return outNow();const j=await r.json();if(j.version>ver){ver=j.version;if(j.state){S=Object.assign({},D,j.state);R()}}else if(j.version===0&&ver===0)push()}catch(e){}}
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>(+n||0).toLocaleString('en')+' د.ع.',nid=()=>'i'+(S.n++),cur=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toISOString().slice(0,10);
 const ml=k=>{const[y,m]=k.split('-');return+m+'/'+y},dm=d=>{const[y,m,x]=(d||today()).split('-');return+x+'/'+ +m+'/'+y};
@@ -154,7 +155,7 @@ cat(c){const nm=CATS.find(x=>x[0]===c)[2],e=ef[c]||{a:'',b:'',u:''},l=S.exp.filt
 set(){return{t:'الاعدادات',h:`<div class="cd row"><span class="row" style="gap:12px"><span class="ib">${ic('user')}</span><span><b>${esc(S.gen)}</b><div class="mu">${esc(S.loc||accName())}</div></span></span><span class="pl">اساسي</span></div>
 <h3>عام</h3><div class="gr">${li('layers','الاشتراكات',"go('plans')")}${li('board','ادارة البوردات',"go('boards')")}${li('usd','تسعيرة الامبير',"go('plans')")}${li('cas','المحاسبون',"go('accs')")}${li('wal','المحفظة',"go('wal')")}${li('bank','التسويات',"go('stl')")}${li('rec','الوصولات الالكترونية',"go('rcp')")}</div>
 <h3>تخصيص</h3><div class="gr">${li('tt','اسم المولدة',"genForm()")}${li('dots','اعدادات اخرى',"go('opt')")}</div>
-<h3>تجربة</h3><div class="gr">${DEMO?li('bk','الخروج من النسخة التجريبية',"location.href='/'"):li('user','الدخول التجريبي (بيانات وهمية)',"location.href='/?demo=1'")}</div><h3>البيانات</h3><div class="gr">${li('save','انشاء نسخة احتياطية',"backup()")}${li('clock','سجل الحركات',"go('log')")}<div class="li rd" onclick="ask('مسح كل البيانات؟ لا يمكن التراجع',()=>{S=null;try{localStorage.removeItem(K);localStorage.removeItem('mawladati_v1')}catch(e){}location.reload()})">${ic('trash')}<span>إجراءات الاستعادة</span>${ic('fw')}</div></div>
+<h3>تجربة</h3><div class="gr">${DEMO?li('bk','الخروج من النسخة التجريبية',"location.href='/'"):li('user','الدخول التجريبي (بيانات وهمية)',"location.href='/?demo=1'")+li('bk','تسجيل الخروج',"outNow()")+li('user','حذف الحساب نهائياً',"delAcc()")}</div><h3>البيانات</h3><div class="gr">${li('save','انشاء نسخة احتياطية',"backup()")}${li('clock','سجل الحركات',"go('log')")}<div class="li rd" onclick="ask('مسح كل البيانات؟ لا يمكن التراجع',()=>{S=null;try{localStorage.removeItem(K);localStorage.removeItem('mawladati_v1')}catch(e){}location.reload()})">${ic('trash')}<span>إجراءات الاستعادة</span>${ic('fw')}</div></div>
 <h3>اخرى</h3><div class="gr">${li('globe','اللغة',"",'<span class="mu">العربية</span>')}${li('moon','الثيم',"pick('الثيم',[['auto','ثيم الجهاز'],['light','فاتح'],['dark','داكن']],S.theme,x=>{S.theme=x;save();R()})",`<span class="mu">${{auto:'ثيم الجهاز',light:'فاتح',dark:'داكن'}[S.theme]}</span>`)}</div>`}},
 plans(){return{t:'الاشتراكات',h:S.plans.map(p=>rw('layers',esc(p.name),S.subs.filter(s=>s.plan===p.id).length+' مشترك · '+fmt(p.price)+' / أمبير','',`go('plan','${p.id}')`).replace('</div>',det(`go('plan','${p.id}')`)+'</div>')).join(''),f:`<button class="bt" onclick="planAdd()">اضافة اشتراك</button>`}},
 plan(id){const p=S.plans.find(x=>x.id===id);if(!p)return P.plans();return{t:'تفاصيل الاشتراك',h:`${fl('f_pn','اسم الاشتراك',p.name)}${fl('f_pp','سعر الأمبير',p.price,'number')}<div class="mu" style="margin:12px 4px">${S.subs.filter(s=>s.plan===id).length} مشترك على هذا الاشتراك</div>`,f:`<button class="bt r" onclick="planDel('${id}')">حذف الاشتراك</button><button class="bt" onclick="p=S.plans.find(x=>x.id==='${id}');p.name=v('f_pn')||p.name;p.price=+v('f_pp')||0;save();back()">حفظ</button>`}},
@@ -203,6 +204,7 @@ function walForm(){sheet('عملية جديدة',`${fs('f_t','نوع العمل�
 function bankForm(){const b=S.stl.b;sheet('الحساب المصرفي',`${fl('f_o','صاحب المولدة',b.owner)}${fl('f_g','اسم المولدة',b.gen||S.gen)}${fl('f_b','اسم البنك',b.bank)}${fl('f_n','رقم الحساب البنكي',b.acct)}<button class="bt" id="sv">حفظ</button>`);$('#sv').onclick=()=>{S.stl.b={owner:v('f_o'),gen:v('f_g'),bank:v('f_b'),acct:v('f_n')};save();closeS();R()}}
 function stlForm(){sheet('اضافة تسوية',`${fl('f_a','المبلغ','','number')}${fl('f_b','اسم البنك',S.stl.b.bank)}${fl('f_d','التاريخ',today(),'date')}<button class="bt" id="sv">حفظ</button>`);$('#sv').onclick=()=>{const a=+v('f_a');if(!a)return;S.stl.l.unshift({id:nid(),amt:a,bank:v('f_b'),date:v('f_d')});save();closeS();R()}}
 function genForm(){sheet('اسم المولدة',`${fl('f_n','الاسم',S.gen)}${fl('f_l','الموقع',S.loc)}<button class="bt" id="sv">حفظ</button>`);$('#sv').onclick=()=>{S.gen=v('f_n')||S.gen;S.loc=v('f_l');save();closeS();R()}}
+function delAcc(){ask('حذف الحساب وكل بياناته نهائياً؟ لا يمكن التراجع',async()=>{const p=prompt('اكتب كلمة السر للتأكيد');if(!p)return;const r=await fetch('/api/delete',{method:'POST',headers:AUTH(),body:JSON.stringify({u:localStorage.getItem('mawladati_user'),p})});if(r.ok){localStorage.removeItem(K);outNow()}else alert((await r.json()).error||'تعذّر الحذف')})}
 function backup(){sheet('نسخة احتياطية',`<div class="mu">انسخ النص واحفظه. للاستعادة الصق نسخة سابقة.</div><div class="fl"><textarea id="bk" rows="8">${esc(JSON.stringify(S))}</textarea></div><button class="bt" id="rs">استعادة من النص</button>`);$('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o.subs||!o.boards)throw 0;S=Object.assign({},D,o);save();closeS();R()}catch(e){$('#rs').textContent='نص غير صالح'}}}
 function can(k){const a=S.accs.find(x=>x.id===S.me);return !a||a.admin===true||a.admin===undefined||!a.perm||a.perm[k]!==false}
 async function hs(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}

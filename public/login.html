@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>مولدتي - دخول</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1565c0">
+<style>*{box-sizing:border-box;font-family:Tajawal,system-ui,Tahoma,sans-serif}body{margin:0;background:#e8ecf9;min-height:100vh;display:grid;place-items:center;padding:16px}
+.c{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;box-shadow:0 2px 10px #0002}h1{margin:0 0 4px;font-size:24px;color:#1565c0}p{margin:0 0 16px;color:#6c7488;font-size:14px}
+input{width:100%;padding:13px;margin-bottom:10px;border:1px solid #d6dcec;border-radius:10px;font-size:16px}button{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;background:#1565c0;color:#fff;margin-top:4px}
+button.s{background:#e2eafa;color:#1565c0}#er{color:#e53935;min-height:20px;font-size:14px}a{display:block;text-align:center;margin-top:14px;color:#1565c0;font-size:14px}</style></head>
+<body><div class="c"><h1>⚡ مولدتي</h1><p>إدارة اشتراكات المولدات</p>
+<input id="u" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password">
+<div id="er"></div><button onclick="go('login')">دخول</button><button class="s" onclick="go('register')">إنشاء حساب جديد</button>
+<a href="/?demo=1">تجربة التطبيق بدون حساب</a><a href="/privacy.html">سياسة الخصوصية</a></div>
+<script>
+async function go(k){const u=document.getElementById('u').value,p=document.getElementById('p').value,e=document.getElementById('er');e.textContent='';
+try{const r=await fetch('/api/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p})});const j=await r.json();
+if(!r.ok){e.textContent=j.error||'خطأ';return}localStorage.setItem('mawladati_tok',j.token);localStorage.setItem('mawladati_user',u.trim().toLowerCase());location.replace('/')}catch(x){e.textContent='تعذّر الاتصال بالخادم'}}
+</script></body></html>
