@@ -79,7 +79,7 @@ h3{font-size:14px;margin:16px 4px 8px;font-weight:700}
 const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo':'mawladati_u_'+localStorage.getItem('mawladati_user'),AUTH=()=>({'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('mawladati_tok')}),outNow=()=>{localStorage.removeItem('mawladati_tok');location.replace('/login.html')};let S=null;
 try{S=JSON.parse(localStorage.getItem(K))||null}catch(e){}
 const D={gen:'مولدتي',loc:'',plans:[{id:'p1',name:'اشتراك عادي',price:10000},{id:'p2',name:'اشتراك ذهبي',price:12000},{id:'p3',name:'اشتراك تجاري',price:15000},{id:'p4',name:'اشتراك محلات',price:20000}],boards:[{id:'b1',name:'بورد 1',fuses:[]}],subs:[],debts:[],pay:[],exp:[],wal:[],log:[],accs:[{id:'a1',name:'المدير'}],me:'a1',opt:{house:false,dupe:false,wa:true,msg:'عزيزي المشترك، يرجى سداد ديون اشتراك المولدة في أقرب وقت لتجنب أي انقطاع في الخدمة.'},stl:{b:{},l:[]},theme:'auto',n:10};
-if(DEMO&&!S){const nm=['أحمد علي','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد'];D.subs=nm.map((n,i)=>({id:'d'+i,name:n,amps:[5,10,5,15,10,5,20,10][i],disc:0,board:'b1',fuse:'',num:i+1,plan:D.plans[i%4].id,house:'',phone:'',notes:'',active:true}));D.n=100}
+const FRESH=DEMO&&!S;
 S=Object.assign({},D,S||{});S.subs.forEach(s=>{if(s.active===undefined){s.active=true;s.disc=0}});
 let ver=0,dirty=false,tmr;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(tmr);tmr=setTimeout(push,400)};
@@ -181,8 +181,10 @@ function delSub(id){ask('حذف المشترك نهائياً؟',()=>{S.subs=S.s
 function debtForm(id){sheet('اضافة دين',`${fl('f_a','المبلغ','','number')}${fl('f_n','السبب / ملاحظة')}<button class="bt" id="sv">اضافة</button>`);$('#sv').onclick=()=>{const a=+v('f_a');if(!a)return;S.debts.push({id:nid(),sub:id,amt:a,note:v('f_n'),date:today(),paid:false});lg('إضافة دين '+fmt(a));save();closeS();R()}}
 function payDebt(did){const d=S.debts.find(x=>x.id===did);sheet('تسديد دين',`<div class="kv"><b>المتبقي:</b><span>${fmt(d.amt)}</span></div>${fl('f_a','المبلغ المسدد (يمكن أقل من المتبقي)',d.amt,'number')}<button class="bt g" id="sv">تأكيد التسديد</button>`);
  $('#sv').onclick=()=>{const a=+v('f_a');if(!(a>0))return;const full=a>=d.amt,pa=full?d.amt:a;if(full)d.paid=true;else d.amt-=a;S.pay.push({id:nid(),sub:d.sub,amt:pa,month:'دين',date:today(),acc:accName(),meth:'نقدي',kind:full?'تسديد دين':'تسديد جزئي لدين (المتبقي '+fmt(d.amt)+')',no:String(Math.floor(1e5+Math.random()*9e5))});lg('تسديد دين '+fmt(pa));save();closeS();R()}}
-function payForm(id,k,amt){if(!can('pay')){sheet('غير مصرّح','<div class="em">لا تملك صلاحية تسديد الاشتراكات</div><button class="bt" onclick="closeS()">اغلاق</button>');return}const s=S.subs.find(x=>x.id===id);sheet('تسديد – '+esc(s.name),`${fl('f_a','المبلغ',amt,'number')}${fl('f_m','عن شهر',k,'month')}${fs('f_me','طريقة الدفع',[['نقدي','نقدي'],['دفع إلكتروني','دفع إلكتروني'],['بطاقة ائتمان','بطاقة ائتمان']],'نقدي')}<button class="bt g" id="sv">تأكيد التسديد</button>`);
- $('#sv').onclick=()=>{const a=+v('f_a');if(!a)return;const m=v('f_m'),r=Math.max(0,due(s)-pm(s,m));S.pay.push({id:nid(),sub:id,amt:a,month:m,date:today(),acc:accName(),meth:v('f_me'),kind:a>=r?'تسديد كامل':'تسديد جزئي',no:String(Math.floor(1e5+Math.random()*9e5))});lg('تسديد '+fmt(a)+' – '+s.name);save();closeS();R()}}
+function payForm(id,k,amt){if(!can('pay')){sheet('غير مصرّح','<div class="em">لا تملك صلاحية تسديد الاشتراكات</div><button class="bt" onclick="closeS()">اغلاق</button>');return}const s=S.subs.find(x=>x.id===id),r=Math.max(0,due(s)-pm(s,k)),kv=(a,b)=>`<div class="kv"><b>${a}:</b><span>${b}</span></div>`;
+ sheet('تسديد الاشتراك',`${kv('اسم المشترك',esc(s.name))}${s.num?kv('رقم الجوزة',s.num):''}${kv('عدد الامبيرات',ea(s))}${kv('شهر التسديد',k)}${kv('سعر الامبير',fmt(plan(s).price))}${kv('المبلغ الكلي',fmt(due(s)))}${r<due(s)?kv('المتبقي',fmt(r)):''}${ck('f_pt','تسديد جزئي',false)}<div id="pa" style="display:none">${fl('f_a','المبلغ المسدد',r,'number')}</div>${fs('f_me','طريقة الدفع',[['نقدي','نقدي'],['دفع إلكتروني','دفع إلكتروني'],['بطاقة ائتمان','بطاقة ائتمان']],'نقدي')}${ck('f_pr','طباعة الوصل تلقائيا بعد التسديد',false)}<button class="bt g" id="sv">تسديد</button>`);
+ $('#f_pt').onchange=()=>{$('#pa').style.display=cc('f_pt')?'block':'none'};
+ $('#sv').onclick=()=>{const a=cc('f_pt')?+v('f_a'):r;if(!(a>0))return;const full=a>=r,pid=nid(),pr=cc('f_pr');S.pay.push({id:pid,sub:id,amt:a,month:k,date:today(),acc:accName(),meth:v('f_me'),kind:full?'تسديد كامل':'تسديد جزئي',no:String(Math.floor(1e5+Math.random()*9e5))});lg('تسديد '+fmt(a)+' – '+s.name);save();closeS();R();if(pr){rcpt(pid);setTimeout(()=>window.print(),300)}}}
 function rcpt(id){const p=S.pay.find(x=>x.id===id);if(!p)return;const s=S.subs.find(x=>x.id===p.sub)||{name:'-',amps:0,disc:0},pl=s.plan?plan(s):{name:'-',price:0};const rows=[['اسم المشترك',s.name],['الاشتراك',pl.name],['شهر التسعيرة',p.month],['سعر الامبير',fmt(pl.price)],['عدد الامبيرات',ea(s)+' امبير'],['المبلغ المستحق',fmt(due(s))],['المبلغ المسدد',fmt(p.amt)],['طريقة الدفع',p.meth||'نقدي'],['نوع التسديد',p.kind||'تسديد'],['تاريخ التسديد',p.date],['رقم الوصل',p.no||'—'],['المحاسب',p.acc||'المدير']];
  sheet('وصل السداد'+(p.cx?' (ملغي)':''),rows.map(r=>`<div class="kv"><b>${r[0]}:</b><span>${esc(r[1])}</span></div>`).join('')+`<button class="bt o" onclick="closeS();go('det','${p.sub}')">عرض المشترك</button><button class="bt" id="cp">نسخ نص الوصل</button>${p.cx?'':`<button class="bt r" onclick="ask('إلغاء هذا الوصل؟',()=>{S.pay.find(x=>x.id==='${id}').cx=true;lg('إلغاء وصل');save();R()})">إلغاء الوصل</button>`}`);
  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(rows.map(r=>r[0]+': '+r[1]).join('\n'));$('#cp').textContent='تم النسخ ✓'}catch(e){}}}
@@ -221,6 +223,24 @@ function impFile(f){if(!f)return;if(typeof XLSX==='undefined'){impRows=[];R();re
 function impGo(){if(!impB){$('#er').textContent='اختر البورد أولاً';return}if(!impRows||!impRows.length){$('#er').textContent='اختر ملفاً صالحاً أولاً';return}let k=Math.max(0,...S.subs.filter(s=>s.board===impB).map(s=>s.num));impRows.forEach(x=>S.subs.push({id:nid(),num:x.num||++k,name:x.name,amps:x.amps,disc:0,phone:x.phone,house:x.house,notes:'',board:impB,fuse:'',plan:S.plans[0].id,date:today(),free:false,active:true}));const n=impRows.length;impRows=null;lg('استيراد '+n+' مشترك');save();back();sheet('تم الاستيراد','<div class="em gn">تم استيراد '+n+' مشترك بنجاح</div><button class="bt" onclick="closeS()">اغلاق</button>')}
 addEventListener('online',R);addEventListener('offline',R);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function seedDemo(){
+ const me=cur(),mm=n=>addm(me,n),nm=['أحمد علي','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد','سيف الكحلي','رامي محل','محمود الكربولي','عمر الطربولي','محسن ابو صفاء','ابو مشتاق','يوسف ناصر','هدى جبار','كرار فاضل','نور الهدى','باسم رزاق','ليث حميد','سلمى عادل','جواد كاظم','ايمان صبري','مصطفى داود'];
+ S.boards=['بورد 1','بورد 2','كابينة محل','كابينة اسواق'].map((n,i)=>({id:'b'+(i+1),name:n,fuses:[{id:'f'+(i+1)+'a',name:'فيز 1'},{id:'f'+(i+1)+'b',name:'فيز 2'}]}));
+ // الحالات: مسدد، غير مسدد، جزئي، متأخر عدة أشهر، معطّل، مجاني، بخصم
+ const ST=['paid','unpaid','partial','late','paid','inactive','free','partial','paid','late','unpaid','disc'];
+ S.subs=[];S.pay=[];S.debts=[];
+ nm.forEach((n,i)=>{const st=ST[i%ST.length],b=i%4,id='d'+i,pl=S.plans[i%4],amps=[5,10,3,15,6,4,20,2][i%8];
+  const sub={id,name:n,amps,disc:st==='disc'?Math.min(2,amps-1):0,board:'b'+(b+1),fuse:'f'+(b+1)+(i%2?'b':'a'),num:Math.floor(i/4)+1+b*100,plan:pl.id,house:String(10+i),phone:'0770'+String(1000000+i*37311).slice(0,7),notes:'',active:st!=='inactive',free:st==='free',date:(st==='late'?mm(-3):mm(-2))+'-01'};
+  S.subs.push(sub);const d=(sub.free||!sub.active)?0:ea(sub)*pl.price,add=(m,a,k)=>S.pay.push({id:'dp'+S.pay.length,sub:id,amt:a,month:m,date:m+'-15',acc:'المدير',meth:'نقدي',kind:k,no:String(100000+S.pay.length*7919).slice(0,6)});
+  if(!d)return;
+  add(mm(-2),d,'تسديد كامل');                       // أقدم شهر مسدد للجميع
+  if(st!=='late')add(mm(-1),d,'تسديد كامل');        // المتأخر لم يسدد الشهر الماضي
+  if(st==='paid'||st==='disc')add(me,d,'تسديد كامل');
+  if(st==='partial')add(me,Math.round(d/2/1000)*1000||1000,'تسديد جزئي');
+  if(i%5===0)S.debts.push({id:'dd'+i,sub:id,amt:25000,note:'ديون سابقة',date:me+'-01'});
+ });
+ S.n=1000;S.gen='مولدة تجريبية';save()}
+if(FRESH)seedDemo();
 R();pull();setInterval(pull,5000);
 </script>
 </body>
