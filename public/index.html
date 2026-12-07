@@ -224,13 +224,14 @@ function impGo(){if(!impB){$('#er').textContent='اختر البورد أولا�
 addEventListener('online',R);addEventListener('offline',R);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 function seedDemo(){
- const me=cur(),mm=n=>addm(me,n),nm=['أحمد علي','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد','سيف الكحلي','رامي محل','محمود الكربولي','عمر الطربولي','محسن ابو صفاء','ابو مشتاق','يوسف ناصر','هدى جبار','كرار فاضل','نور الهدى','باسم رزاق','ليث حميد','سلمى عادل','جواد كاظم','ايمان صبري','مصطفى داود'];
- S.boards=['بورد 1','بورد 2','كابينة محل','كابينة اسواق'].map((n,i)=>({id:'b'+(i+1),name:n,fuses:[{id:'f'+(i+1)+'a',name:'فيز 1'},{id:'f'+(i+1)+'b',name:'فيز 2'}]}));
+ const me=cur(),mm=n=>addm(me,n),nm=['أحمد علي','سجاد ثامر','علاء كريم','وليد صالح','أنس حيدر','طارق نعمة','رنا سلمان','زهراء قاسم','حيدر عواد','منتظر جلال','محمد حسن','زينب كريم','علي جاسم','فاطمة سعد','حسين عباس','مريم يوسف','عمر خالد','سيف الكحلي','رامي محل','محمود الكربولي','عمر الطربولي','محسن ابو صفاء','ابو مشتاق','يوسف ناصر','هدى جبار','كرار فاضل','نور الهدى','باسم رزاق','ليث حميد','سلمى عادل','جواد كاظم','ايمان صبري','مصطفى داود'];
+ S.plans=[['اشتراك عادي',8000],['اشتراك ذهبي',12000],['اشتراك تجاري',15000],['اشتراك محلات',20000],['اشتراك اسواق',25000],['اشتراك مدارس',18000]].map((x,i)=>({id:'p'+(i+1),name:x[0],price:x[1]}));
+ S.boards=['بورد 1','بورد 2','كابينة محل','كابينة اسواق','كابينة الحي الشمالي','كابينة المدرسة'].map((n,i)=>({id:'b'+(i+1),name:n,fuses:[{id:'f'+(i+1)+'a',name:'فيز 1'},{id:'f'+(i+1)+'b',name:'فيز 2'}]}));
  // الحالات: مسدد، غير مسدد، جزئي، متأخر عدة أشهر، معطّل، مجاني، بخصم
  const ST=['paid','unpaid','partial','late','paid','inactive','free','partial','paid','late','unpaid','disc'];
  S.subs=[];S.pay=[];S.debts=[];
- nm.forEach((n,i)=>{const st=ST[i%ST.length],b=i%4,id='d'+i,pl=S.plans[i%4],amps=[5,10,3,15,6,4,20,2][i%8];
-  const sub={id,name:n,amps,disc:st==='disc'?Math.min(2,amps-1):0,board:'b'+(b+1),fuse:'f'+(b+1)+(i%2?'b':'a'),num:Math.floor(i/4)+1+b*100,plan:pl.id,house:String(10+i),phone:'0770'+String(1000000+i*37311).slice(0,7),notes:'',active:st!=='inactive',free:st==='free',date:(st==='late'?mm(-3):mm(-2))+'-01'};
+ nm.forEach((n,i)=>{const st=ST[i%ST.length],b=i%6,id='d'+i,pl=S.plans[[Math.floor(i/6)%2,1+Math.floor(i/6)%2,3,4,0,5][b]],amps=[5,10,3,15,6,4,20,2][i%8];
+  const sub={id,name:n,amps,disc:st==='disc'?Math.min(2,amps-1):0,board:'b'+(b+1),fuse:'f'+(b+1)+(i%2?'b':'a'),num:Math.floor(i/6)+1+b*100,plan:pl.id,house:String(10+i),phone:'0770'+String(1000000+i*37311).slice(0,7),notes:'',active:st!=='inactive',free:st==='free',date:(st==='late'?mm(-3):mm(-2))+'-01'};
   S.subs.push(sub);const d=(sub.free||!sub.active)?0:ea(sub)*pl.price,add=(m,a,k)=>S.pay.push({id:'dp'+S.pay.length,sub:id,amt:a,month:m,date:m+'-15',acc:'المدير',meth:'نقدي',kind:k,no:String(100000+S.pay.length*7919).slice(0,6)});
   if(!d)return;
   add(mm(-2),d,'تسديد كامل');                       // أقدم شهر مسدد للجميع
