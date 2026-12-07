@@ -76,7 +76,7 @@ h3{font-size:14px;margin:16px 4px 8px;font-weight:700}
 <div id="app"></div>
 <div id="ov"><div class="sh" id="sh"></div></div>
 <script>
-const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo':'mawladati_u_'+localStorage.getItem('mawladati_user'),AUTH=()=>({'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('mawladati_tok')}),outNow=()=>{localStorage.removeItem('mawladati_tok');location.replace('/login.html')};let S=null;
+const DEMO=/[?&]demo\b/.test(location.search),K=DEMO?'mawladati_demo_v3':'mawladati_u_'+localStorage.getItem('mawladati_user'),AUTH=()=>({'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('mawladati_tok')}),outNow=()=>{localStorage.removeItem('mawladati_tok');location.replace('/login.html')};let S=null;
 try{S=JSON.parse(localStorage.getItem(K))||null}catch(e){}
 const D={gen:'مولدتي',loc:'',plans:[{id:'p1',name:'اشتراك عادي',price:10000},{id:'p2',name:'اشتراك ذهبي',price:12000},{id:'p3',name:'اشتراك تجاري',price:15000},{id:'p4',name:'اشتراك محلات',price:20000}],boards:[{id:'b1',name:'بورد 1',fuses:[]}],subs:[],debts:[],pay:[],exp:[],wal:[],log:[],accs:[{id:'a1',name:'المدير'}],me:'a1',opt:{house:false,dupe:false,wa:true,msg:'عزيزي المشترك، يرجى سداد ديون اشتراك المولدة في أقرب وقت لتجنب أي انقطاع في الخدمة.'},stl:{b:{},l:[]},theme:'auto',n:10};
 const FRESH=DEMO&&!S;
